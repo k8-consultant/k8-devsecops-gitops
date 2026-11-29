@@ -1,0 +1,66 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: devsecops-api.rules
+      rules:
+        - alert: DevSecOpsAPIDown
+          expr: (sum(up{namespace="devsecops",job="devsecops-api"}) or vector(0)) == 0
+          for: 1m
+          labels:
+            severity: critical
+            application: devsecops-api
+          annotations:
+            summary: No healthy API scrape targets
+            description: Prometheus cannot successfully scrape any active API target.
+        - alert: DevSecOpsReplicaDegraded
+          expr: (sum(up{namespace="devsecops",job="devsecops-api"}) or vector(0)) < {{ .Values.replicaCount }} and (sum(up{namespace="devsecops",job="devsecops-api"}) or vector(0)) > 0
+          for: 2m
+          labels:
+            severity: warning
+            application: devsecops-api
+          annotations:
+            summary: Fewer healthy API targets than desired replicas
+        - alert: DevSecOpsHighErrorRate
+          expr: |
+            100 * (sum(rate(http_requests_total{namespace="devsecops",job="devsecops-api",handler="/predict",status="5xx"}[5m])) or vector(0))
+            / sum(rate(http_requests_total{namespace="devsecops",job="devsecops-api",handler="/predict"}[5m])) > 5
+          for: 2m
+          labels:
+            severity: critical
+            application: devsecops-api
+          annotations:
+            summary: Prediction HTTP 5xx rate exceeds 5 percent
+        - alert: DevSecOpsHighLatency
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="devsecops",job="devsecops-api",handler="/predict"}[5m]))) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+            application: devsecops-api
+          annotations:
+            summary: Prediction P95 latency exceeds 500 milliseconds
+        - alert: DevSecOpsHighCPU
+          expr: |
+            100 * sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="devsecops",container="devsecops-api"}[5m]))
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="devsecops",container="devsecops-api",resource="cpu"}) > 80
+          for: 5m
+          labels:
+            severity: warning
+            application: devsecops-api
+          annotations:
+            summary: API pod CPU exceeds 80 percent of limit
+        - alert: DevSecOpsHighMemory
+          expr: |
+            100 * sum by (pod) (container_memory_working_set_bytes{namespace="devsecops",container="devsecops-api"})
+            / sum by (pod) (kube_pod_container_resource_limits{namespace="devsecops",container="devsecops-api",resource="memory"}) > 80
+          for: 5m
+          labels:
+            severity: warning
+            application: devsecops-api
+          annotations:
+            summary: API pod memory exceeds 80 percent of limit
