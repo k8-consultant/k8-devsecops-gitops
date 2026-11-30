@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: devsecops-slack
+  namespace: monitoring
+spec:
+  route:
+    receiver: slack-devsecops
+    groupBy:
+      - alertname
+      - application
+    groupWait: 10s
+    groupInterval: 1m
+    repeatInterval: 1h
+    matchers:
+      - name: application
+        value: devsecops-api
+        matchType: "="
+  receivers:
+    - name: slack-devsecops
+      slackConfigs:
+        - channel: "#all-kernlume-engineering"
+          sendResolved: true
+          apiURL:
+            name: slack-webhook
+            key: webhook-url

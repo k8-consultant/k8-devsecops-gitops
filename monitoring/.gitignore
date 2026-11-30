@@ -1,0 +1,4 @@
+slack-secret.yaml
+slack-secret.yml
+.env
+.env.*
