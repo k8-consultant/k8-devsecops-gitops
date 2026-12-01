@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-slo-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: devsecops-api.slo.alerts
+      interval: 30s
+      rules:
+        - alert: SLOHighBurnRate
+          expr: devsecops:burn_rate:ratio5m > 6
+          for: 2m
+          labels:
+            severity: warning
+            application: devsecops-api
+          annotations:
+            summary: Prediction API error budget burning above 6x
+            description: Five-minute burn rate has exceeded 6x for two minutes.
+        - alert: SLOCriticalBurnRate
+          expr: devsecops:burn_rate:ratio5m > 14.4
+          for: 1m
+          labels:
+            severity: critical
+            application: devsecops-api
+          annotations:
+            summary: Prediction API error budget burning above 14.4x
+            description: Five-minute burn rate has exceeded 14.4x for one minute.
