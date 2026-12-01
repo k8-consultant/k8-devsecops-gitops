@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-recording
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: devsecops-api.slo
+      interval: 30s
+      rules:
+        - record: devsecops:availability:ratio5m
+          expr: |
+            (sum(increase(http_requests_total{namespace="devsecops",job="devsecops-api",handler="/predict",status="2xx"}[5m])) or vector(0))
+            / (sum(increase(http_requests_total{namespace="devsecops",job="devsecops-api",handler="/predict"}[5m])) > 0)
+        - record: devsecops:error:ratio5m
+          expr: 1 - devsecops:availability:ratio5m
+        - record: devsecops:burn_rate:ratio5m
+          expr: devsecops:error:ratio5m / 0.001
+        - record: devsecops:error_budget:consumed5m
+          expr: 100 * devsecops:burn_rate:ratio5m
