@@ -16,3 +16,7 @@ resources:
   limits:
     cpu: 250m
     memory: 256Mi
+
+# Controlled failure simulation for the local lab only.
+faultInjection:
+  enabled: true

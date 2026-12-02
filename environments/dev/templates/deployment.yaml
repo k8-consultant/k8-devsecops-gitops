@@ -32,6 +32,10 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
 
+          env:
+            - name: FAULT_INJECTION_ENABLED
+              value: {{ .Values.faultInjection.enabled | quote }}
+
           ports:
             - containerPort: 8000
 
