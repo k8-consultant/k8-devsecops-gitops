@@ -1,0 +1,12 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}-preview
+spec:
+  selector:
+    matchLabels:
+      monitoring: {{ .Release.Name }}-preview
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
