@@ -67,3 +67,12 @@ spec:
       activeService: {{ .Release.Name }}
       previewService: {{ .Release.Name }}-preview
       autoPromotionEnabled: false
+      prePromotionAnalysis:
+        templates:
+          - templateName: {{ .Release.Name }}-reliability
+        args:
+          - name: monitoring-job
+            value: {{ .Release.Name }}-preview
+          - name: candidate-hash
+            valueFrom:
+              podTemplateHashValue: Latest
