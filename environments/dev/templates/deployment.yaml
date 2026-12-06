@@ -16,6 +16,8 @@ spec:
 
   template:
     metadata:
+      annotations:
+        reliability-test: "healthy-candidate-01"
       labels:
         app: {{ .Release.Name }}
 
