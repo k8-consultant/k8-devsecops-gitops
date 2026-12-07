@@ -37,6 +37,8 @@ spec:
           env:
             - name: FAULT_INJECTION_ENABLED
               value: {{ .Values.faultInjection.enabled | quote }}
+            - name: RUNTIME_FAULT_ENABLED
+              value: {{ .Values.runtimeFaultInjection.enabled | quote }}
 
           ports:
             - containerPort: 8000

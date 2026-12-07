@@ -20,3 +20,7 @@ resources:
 # Controlled failure simulation for the local lab only.
 faultInjection:
   enabled: false
+
+# Opt-in runtime failure simulation for the local lab only.
+runtimeFaultInjection:
+  enabled: true
