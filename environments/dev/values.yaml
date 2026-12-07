@@ -19,4 +19,4 @@ resources:
 
 # Controlled failure simulation for the local lab only.
 faultInjection:
-  enabled: true
+  enabled: false
