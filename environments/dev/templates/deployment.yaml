@@ -78,3 +78,12 @@ spec:
           - name: candidate-hash
             valueFrom:
               podTemplateHashValue: Latest
+      postPromotionAnalysis:
+        templates:
+          - templateName: {{ .Release.Name }}-reliability
+        args:
+          - name: monitoring-job
+            value: {{ .Release.Name }}
+          - name: candidate-hash
+            valueFrom:
+              podTemplateHashValue: Latest
