@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/k8-consultant/devsecops-api
-  tag: "ebee8b3ff0e6eadadd93640fd4dd586c542654f4"
+  tag: "c702b4cdcb364651bd71e8dde7d0ad2c3b535d68"
   pullPolicy: IfNotPresent
 
 service:
@@ -20,7 +20,3 @@ resources:
 # Controlled failure simulation for the local lab only.
 faultInjection:
   enabled: false
-
-# Opt-in runtime failure simulation for the local lab only.
-runtimeFaultInjection:
-  enabled: true
